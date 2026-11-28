@@ -1,3 +1,9 @@
+FROM alpine:3.24 AS builder
+RUN apk add gcc make musl-dev findutils
+COPY rd_bit_proxy /src
+WORKDIR /src
+RUN make clean && make ALL && strip -p rd_bit_proxy
+
 FROM alpine:3.24
 RUN apk update
 RUN apk upgrade
@@ -7,6 +13,7 @@ RUN ln -s /dev/shm /run
 RUN ln -s /dev/shm /tmp
 RUN mkdir /usr/local/etc
 
+COPY --from=builder /src/rd_bit_proxy /usr/local/bin/rd_bit_proxy
 RUN apk add nodejs
 
 RUN addgroup -g 850 -S hsd
